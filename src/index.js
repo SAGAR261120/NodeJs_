@@ -1,15 +1,10 @@
 // import mongoose from "mongoose";
 // import { DB_NAME } from "./constants.js";
-// import express from "express";
+import "dotenv/config";
+import { app } from "./app.js";
 import connectDB from "./db/index.js";
-import env from "dotenv";
 
-
-env.config({
-    path: "./.env",
-});
-
-const PORT = process.env.port || 8000
+const PORT = process.env.PORT || 8000;
 
 const startServer = async () => {
     try {
@@ -19,8 +14,12 @@ const startServer = async () => {
             console.log("Server Error:", error);
         });
 
-        app.listen(PORT, () => {
+        const server = app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);
+        });
+
+        server.on("error", (error) => {
+            console.log("Server Error:", error);
         });
 
     } catch (error) {
@@ -34,7 +33,6 @@ startServer();
 // (async () => {
 //   try {
 //     await mongoose.connect(`${process.env.MONGO_BD_URI}/${DB_NAME}`);
-//     const app = express();
 //     app.on("error", (err) => {
 //       console.log("Error while connecting to MongoDB", err);
 //       throw err;

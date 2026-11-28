@@ -15,9 +15,9 @@
 
 // Done with promises
 const asyncHandler = (fn) => {
-    Pr.resolve(fn(req, res, next)).catch((error) => next(error))
+    return (req, res, next) => {
+        Promise.resolve(fn(req, res, next)).catch((error) => next(error))
+    }
 }
-
-
 
 export { asyncHandler }
