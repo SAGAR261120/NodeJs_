@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
-
+import fs from 'fs';
 
 // Configuration
 cloudinary.config({
@@ -10,19 +10,23 @@ cloudinary.config({
 
 const uploadOnCloudinary = async (localFielPath) => {
     try {
-        if (!localFielPath) {
-            const response = await cloudinary.uploader.upload
-                (localFielPath, {
-                    resource_type: "auto"
-                })
-            console.log("File as been uploaded successfully", response.url)
-            return response
-        }
+        if (!localFielPath) return null;
+
+        const response = await cloudinary.uploader.upload(localFielPath, {
+            resource_type: "auto"
+        });
+
+        if (fs.existsSync(localFielPath)) fs.unlinkSync(localFielPath);
+        return response;
     } catch (error) {
-        fs.unlinkSync(localFielPath)
-        console.log(error)
-        return null
+        if (localFielPath && fs.existsSync(localFielPath)) {
+            fs.unlinkSync(localFielPath);
+        }
+        console.log(error);
+        return null;
     }
 }
 
 export { uploadOnCloudinary }
+
+

@@ -4,11 +4,20 @@ import bcrypt from "bcrypt"
 
 const userSchema = new Schema(
     {
+
+        fullname: {
+            type: String,
+            required: true,
+            unique: false,
+            lowercase: true,
+            trim: true,
+        },
+
         username: {
             type: String,
             required: true,
             unique: true,
-            lowecase: true,
+            lowercase: true,
             trim: true,
             index: true
         },
@@ -16,7 +25,7 @@ const userSchema = new Schema(
             type: String,
             required: true,
             unique: true,
-            lowecase: true,
+            lowercase: true,
             trim: true,
         },
         avtar: {
@@ -42,34 +51,33 @@ const userSchema = new Schema(
 )
 
 // Hshing The Password 
-userSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next()
-    this.password = bcrypt.hash(this.password, 10)
-    next()
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return
+    this.password = await bcrypt.hash(this.password, 10)
 })
 
 // Comparing password
-userSchema.method.isPasswordCorrect = async function (password) {
-    return await bcrypt(password, this.password)
+userSchema.methods.isPasswordCorrect = async function (password) {
+    return await bcrypt.compare(password, this.password)
 }
 
-userSchema.method.generateAccessToken = async function () {
+userSchema.methods.generateAccessToken = async function () {
     return jwt.sign({
         _id: this._id,
         email: this.email,
         username: this.username,
         fullname: this.fullname
     }, process.env.ACCESS_TOCKEN_SECRET, {
-        expiresIn: process.env.ACCESS_TOKEN_EXPIRY
+        expiresIn: process.env.ACCESS_TOKEN_EXPIRY || process.env.ACCESS_TOCKEN_EXPIRY
     })
 }
 
 
-userSchema.method.generateRefreshToken = async function () {
+userSchema.methods.generateRefreshToken = async function () {
     return jwt.sign({
         _id: this._id,
     }, process.env.REFRESH_TOCKEN_SECRET, {
-        expiresIn: process.env.REFRESH_TOKEN_EXPIRY
+        expiresIn: process.env.REFRESH_TOKEN_EXPIRY || process.env.REFRESH_TOCKEN_EXPIRY
     })
 }
 
