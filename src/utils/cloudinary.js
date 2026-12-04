@@ -1,11 +1,11 @@
-import { v2 as cloudinary } from 'cloudinary';
-import fs from 'fs';
+import { v2 as cloudinary } from "cloudinary";
+import fs from "fs";
 
 // Configuration
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
+    api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
 const uploadOnCloudinary = async (localFielPath) => {
@@ -13,7 +13,7 @@ const uploadOnCloudinary = async (localFielPath) => {
         if (!localFielPath) return null;
 
         const response = await cloudinary.uploader.upload(localFielPath, {
-            resource_type: "auto"
+            resource_type: "auto",
         });
 
         if (fs.existsSync(localFielPath)) fs.unlinkSync(localFielPath);
@@ -25,8 +25,6 @@ const uploadOnCloudinary = async (localFielPath) => {
         console.log(error);
         return null;
     }
-}
+};
 
-export { uploadOnCloudinary }
-
-
+export { uploadOnCloudinary };

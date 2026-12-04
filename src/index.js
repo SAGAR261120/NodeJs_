@@ -21,7 +21,6 @@ const startServer = async () => {
         server.on("error", (error) => {
             console.log("Server Error:", error);
         });
-
     } catch (error) {
         console.log("Error while connecting to MongoDB:", error);
         process.exit(1);
