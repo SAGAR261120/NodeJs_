@@ -4,6 +4,7 @@ import { User } from "../models/users.models.js"
 import { uploadOnCloudinary } from "../utils/cloudinary.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import jwt from "jsonwebtoken"
+import mongoose from "mongoose";
 
 const generateaccessAndRefreshToken = async (userId) => {
     try {
@@ -315,22 +316,22 @@ const getUserChannelprofile = asyncHandler(async (req, res) => {
         {
             $match:
             {
-                username: username?.toLowerCase()
+                username: username?.toLowerCase() // $match is used to find/filter documents based on a condition in a MongoDB collection.
             }
         },
         {
             $lookup:
             {
-                from: "$subscriptions",
-                localField: "_id",
-                foreignField: "channel",
-                as: "subscribers"
+                from: "subscriptions", // The from property tells MongoDB which collection you want to get data from (join with).
+                localField: "_id", // MongoDB goes to the Users collection and takes username _id.
+                foreignField: "channel",// Now MongoDB goes to the Subscriptions collection and searches for records where: channel === "localField id"
+                as: "subscribers" // MongoDB stores those matching records in a new array called subscribers
             }
         },
         {
             $lookup:
             {
-                from: "$subscriptions",
+                from: "subscriptions",
                 localField: "_id",
                 foreignField: "subscriber",
                 as: "subscribedTo"
@@ -382,6 +383,47 @@ const getUserChannelprofile = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, channel[0], "Channel profile fetched successfully"))
 })
 
+const getWatchHistory =  asyncHandler(async (req, res) => {
+
+    const user = await User.aggregate([
+        {
+        $match :{
+           _id : new mongoose.Types.ObjectId(req.user._id)
+        }
+    },
+    {
+        $lookup :{
+            from : "videos", // The from property tells MongoDB which collection you want to get data from (join with).
+            localField : "watchHistory", // MongoDB goes to the Users collection and takes (match id) watchHistory.
+            foreignField : "_id",// Now MongoDB goes to the videos collection and searches for records where: videos _id === "localField watchHistory"
+            as : "watchHistoryVideos", // MongoDB stores those matching records in a new array called watchHistoryVideos
+            pipeline: [
+{
+            $lookup :{
+            from : "user",
+            localField : "owner", 
+            foreignField : "_id",
+            as : "owner", 
+            pipeline: [{
+                $project:{
+                    fullname:1,
+                    username:1,
+                    avatar:1,
+                }
+            }]
+            }
+}
+            ]
+        }
+    }
+    ])
+
+    return res
+    .status(200)
+    .json(new ApiResponse(200 , user[0].watchHistory , "WatchHistory fetch successfully."))
+
+})
+
 
 export {
     registerUser,
@@ -393,6 +435,7 @@ export {
     updateAccountDetails,
     updateUserAvatar,
     updateUserCoverImage,
-    getUserChannelprofile
+    getUserChannelprofile,
+    getWatchHistory
 }
 
